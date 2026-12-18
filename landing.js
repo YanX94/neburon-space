@@ -114,19 +114,24 @@ function selectScene(index) {
 }
 
 function showTopic(index) {
-  topic = index;
-  choices.forEach((button, i) => button.setAttribute('aria-pressed', i === topic));
-  all('.preview p').forEach((text, i) => {
-    text.hidden = i !== topic;
+  topic = (index + choices.length) % choices.length;
+  choices.forEach((button, i) => {
+    button.setAttribute('aria-selected', i === topic);
+    button.tabIndex = i === topic ? 0 : -1;
+    one('#' + button.getAttribute('aria-controls')).setAttribute('aria-hidden', i !== topic);
   });
+  const tab = choices[topic];
+  const label = tab.textContent.trim();
   const shot = one('.screen img');
-  const label = choices[topic].textContent.trim();
-  shot.src = 'assets/' + choices[topic].dataset.shot + '.jpg';
-  shot.alt = (english ? 'Game screenshot — ' : 'Capture du jeu — ') + label;
-  one('.screen').setAttribute('aria-label', (english ? 'Enlarge — ' : 'Agrandir — ') + label);
+  shot.src = 'assets/' + tab.dataset.shot + '.jpg?v=2';
+  const alt = (english ? 'Game screenshot — ' : 'Capture du jeu — ') + label;
+  one('.screen').setAttribute(
+    'aria-label',
+    (english ? 'View in game — ' : 'Voir en jeu — ') + label,
+  );
   one('#capture img').src = shot.src;
-  one('#capture img').alt = shot.alt;
-  one('#capture').setAttribute('aria-label', shot.alt);
+  one('#capture img').alt = alt;
+  one('#capture').setAttribute('aria-label', alt);
 }
 
 function setLanguage(lang) {
@@ -158,7 +163,9 @@ all('[data-open]').forEach((button) => {
     const id = button.dataset.open;
     if (id === 'calendar') makeReminder();
     if (id === 'game') showTopic(topic);
-    one('#' + id).showModal();
+    const dialog = one('#' + id);
+    dialog.showModal();
+    dialog.querySelector('.panel-content')?.scrollTo(0, 0);
   });
 });
 all('dialog').forEach((dialog) => {
@@ -179,6 +186,14 @@ languageButtons.forEach((button) =>
   button.addEventListener('click', () => setLanguage(button.lang)),
 );
 choices.forEach((button, i) => button.addEventListener('click', () => showTopic(i)));
+one('#game').addEventListener('keydown', (event) => {
+  if (event.altKey || event.metaKey || event.ctrlKey) return;
+  const keys = { ArrowLeft: topic - 1, ArrowRight: topic + 1, Home: 0, End: choices.length - 1 };
+  if (!Object.hasOwn(keys, event.key)) return;
+  event.preventDefault();
+  showTopic(keys[event.key]);
+  choices[topic].focus();
+});
 scenes.forEach((button, i) => button.addEventListener('click', () => selectScene(i)));
 one('#previous').addEventListener('click', () => selectScene(scene - 1));
 one('#next').addEventListener('click', () => selectScene(scene + 1));
@@ -220,6 +235,30 @@ sound.addEventListener('click', async () => {
 music.addEventListener('play', () => sound.setAttribute('aria-pressed', true));
 music.addEventListener('pause', () => sound.setAttribute('aria-pressed', false));
 
+// Keep the game's highlight inside its control, including in the dialog top layer.
+const light = document.createElement('span');
+light.className = 'button-highlight';
+light.setAttribute('aria-hidden', 'true');
+function moveLight(event) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  light.style.setProperty(
+    '--spot',
+    event.clientX - rect.left + 'px ' + (event.clientY - rect.top) + 'px',
+  );
+}
+all('.hud-button, .choices button, .screen, .square, summary').forEach((control) => {
+  control.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'mouse' || motion.matches) return;
+    moveLight(event);
+    control.append(light);
+  });
+  control.addEventListener('pointermove', (event) => {
+    if (control.contains(light)) moveLight(event);
+  });
+  control.addEventListener('pointerleave', () => {
+    if (control.contains(light)) light.remove();
+  });
+});
 function setMotion() {
   document.body.dataset.motion = motion.matches ? 'reduced' : 'full';
 }

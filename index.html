@@ -34,9 +34,9 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="game.css" />
-    <link rel="stylesheet" href="landing.css" />
-    <script src="landing.js" defer></script>
+    <link rel="stylesheet" href="game.css?v=2" />
+    <link rel="stylesheet" href="landing.css?v=2" />
+    <script src="landing.js?v=2" defer></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -169,100 +169,169 @@
       </footer>
     </main>
 
-    <dialog
-      class="hud-panel hud-dialog"
-      data-tone="accent"
-      id="calendar"
-      aria-labelledby="calendar-title"
-    >
+    <dialog class="hud-dialog console" id="calendar" aria-labelledby="calendar-title">
       <header>
+        <img class="title-icon" alt="" src="assets/clock.png" loading="lazy" />
         <h2 id="calendar-title" data-en="Add to calendar">Ajouter au calendrier</h2>
         <button class="square close" autofocus>
           <svg aria-hidden="true"><use href="#close-icon" /></svg>
         </button>
       </header>
-      <h3 data-en="NEBURON · Closed alpha">NEBURON · Alpha fermée</h3>
-      <p data-en="April 2, 2027 at midnight in Montréal (04:00 UTC).">
-        Le 2 avril 2027 à minuit à Montréal (04 h UTC).
-      </p>
-      <p class="local-time"></p>
-      <div class="options">
-        <a id="google" class="hud-button primary" target="_blank" rel="noopener noreferrer"
-          >Google Agenda</a
-        >
-        <a
-          id="ics"
-          class="hud-button secondary"
-          download="NEBURON-alpha.ics"
-          data-en="Download .ics"
-          >Télécharger le .ics</a
+      <div class="panel-content hud-scroll reminder">
+        <h3 data-en="NEBURON · Closed alpha">NEBURON · Alpha fermée</h3>
+        <p data-en="April 2, 2027 at midnight in Montréal (04:00 UTC).">
+          Le 2 avril 2027 à minuit à Montréal (04 h UTC).
+        </p>
+        <p class="local-time"></p>
+        <div class="options">
+          <a id="google" class="hud-button primary" target="_blank" rel="noopener noreferrer"
+            >Google Agenda</a
+          >
+          <a
+            id="ics"
+            class="hud-button secondary"
+            download="NEBURON-alpha.ics"
+            data-en="Download .ics"
+            >Télécharger le .ics</a
+          >
+        </div>
+        <small
+          data-en="The .ics file works with Apple Calendar and Outlook. A reminder does not grant access to the alpha."
+          >Le fichier .ics est compatible avec Calendrier Apple et Outlook. Le rappel ne donne pas
+          accès à l’alpha.</small
         >
       </div>
-      <small
-        data-en="The .ics file works with Apple Calendar and Outlook. A reminder does not grant access to the alpha."
-        >Le fichier .ics est compatible avec Calendrier Apple et Outlook. Le rappel ne donne pas
-        accès à l’alpha.</small
-      >
     </dialog>
 
-    <dialog class="hud-panel hud-dialog" data-tone="accent" id="game" aria-labelledby="game-title">
+    <dialog class="hud-dialog console" id="game" aria-labelledby="game-title">
       <header>
+        <img class="title-icon" alt="" src="assets/directives.png" loading="lazy" />
         <h2 id="game-title" data-en="Explore the game">Découvrir le jeu</h2>
+        <span class="universe" data-en="Prime Universe">Univers Prime</span>
         <button class="square close" autofocus>
           <svg aria-hidden="true"><use href="#close-icon" /></svg>
         </button>
       </header>
-      <div class="briefing">
-        <div class="choices">
-          <button aria-pressed="true" data-shot="map">
+      <div class="briefing panel-content hud-scroll">
+        <div class="choices" role="tablist" aria-labelledby="game-title">
+          <button
+            role="tab"
+            id="tab-map"
+            aria-selected="true"
+            tabindex="0"
+            aria-controls="topic-map"
+            data-shot="map"
+          >
             <img src="assets/galaxy.png" alt="" /><span data-en="Exploration">Exploration</span>
           </button>
-          <button aria-pressed="false" data-shot="surface">
+          <button
+            role="tab"
+            id="tab-surface"
+            aria-selected="false"
+            tabindex="-1"
+            aria-controls="topic-surface"
+            data-shot="surface"
+          >
             <img src="assets/buildings.png" loading="lazy" alt="" /><span data-en="Colonies"
               >Colonies</span
             >
           </button>
-          <button aria-pressed="false" data-shot="travel">
+          <button
+            role="tab"
+            id="tab-travel"
+            aria-selected="false"
+            tabindex="-1"
+            aria-controls="topic-travel"
+            data-shot="travel"
+          >
             <img src="assets/fleet.png" loading="lazy" alt="" /><span data-en="Fleets"
               >Flottes</span
             >
           </button>
-          <button aria-pressed="false" data-shot="diplomacy">
+          <button
+            role="tab"
+            id="tab-diplomacy"
+            aria-selected="false"
+            tabindex="-1"
+            aria-controls="topic-diplomacy"
+            data-shot="diplomacy"
+          >
             <img src="assets/alliance.png" loading="lazy" alt="" /><span>Alliances</span>
           </button>
         </div>
-        <div class="preview" aria-live="polite">
+        <div class="preview">
+          <section id="topic-map" role="tabpanel" aria-labelledby="tab-map" aria-hidden="false">
+            <img class="landscape" loading="lazy" alt="" src="assets/frontier.webp" />
+            <div class="description">
+              <h3 data-en="Beyond your star system">Au-delà de votre système</h3>
+              <p
+                data-en="Open the 3D galaxy map from your home planet. Send a scout to survey nearby worlds and choose where to build your next colony."
+              >
+                Depuis votre planète, ouvrez la carte galactique en 3D. Envoyez un éclaireur sonder
+                les mondes voisins et choisissez où fonder votre prochaine colonie.
+              </p>
+            </div>
+          </section>
+          <section
+            id="topic-surface"
+            role="tabpanel"
+            aria-labelledby="tab-surface"
+            aria-hidden="true"
+          >
+            <img class="landscape" loading="lazy" alt="" src="assets/settlement.webp" />
+            <div class="description">
+              <h3 data-en="Build your colony">Bâtissez votre colonie</h3>
+              <p
+                data-en="Your Ferrox mines are running at full capacity. Do you have enough power to start producing Lumen? Your facilities keep running while you’re away."
+              >
+                Vos mines de Ferrox tournent à plein régime. Aurez-vous assez d’énergie pour lancer
+                la production de Lumen ? Vos installations continuent de fonctionner en votre
+                absence.
+              </p>
+            </div>
+          </section>
+          <section
+            id="topic-travel"
+            role="tabpanel"
+            aria-labelledby="tab-travel"
+            aria-hidden="true"
+          >
+            <img class="landscape" loading="lazy" alt="" src="assets/squadron.webp" />
+            <div class="description">
+              <h3 data-en="Take command">Prenez les commandes</h3>
+              <p
+                data-en="Every ship you build has a purpose. Send a convoy to supply a distant colony or assemble a squadron to attack a raider base."
+              >
+                Au chantier spatial, chaque vaisseau a son rôle. Armez un convoi pour ravitailler
+                une colonie lointaine ou rassemblez une escadre pour attaquer un repaire de
+                pillards.
+              </p>
+            </div>
+          </section>
+          <section
+            id="topic-diplomacy"
+            role="tabpanel"
+            aria-labelledby="tab-diplomacy"
+            aria-hidden="true"
+          >
+            <img class="landscape" loading="lazy" alt="" src="assets/commanders.webp" />
+            <div class="description">
+              <h3 data-en="Stand together">Faites front commun</h3>
+              <p
+                data-en="Form an alliance with other commanders. Plan operations on your private forum and negotiate treaties at the embassy."
+              >
+                Fondez une alliance avec d’autres commandants. Préparez vos opérations sur votre
+                forum privé et négociez des traités à l’ambassade.
+              </p>
+            </div>
+          </section>
           <button class="screen" data-open="capture">
             <img alt="" />
-            <svg aria-hidden="true"><use href="#expand-icon" /></svg>
+            <span
+              ><span data-en="View in game">Voir en jeu</span>
+              <svg aria-hidden="true"><use href="#expand-icon" /></svg
+            ></span>
           </button>
-          <p
-            data-en="Start with a single planet. Explore the 3D galaxy map and send a scout to find a new home for your next colony."
-          >
-            Vous commencez sur une seule planète. Parcourez la carte galactique en 3D et envoyez un
-            éclaireur repérer le site de votre prochaine colonie.
-          </p>
-          <p
-            hidden
-            data-en="Mine Ferrox, produce Lumen and keep the lights on. Your colony keeps producing resources while you’re away."
-          >
-            Extrayez du Ferrox, produisez du Lumen et alimentez vos bâtiments en énergie. Même hors
-            ligne, vos colonies continuent de produire.
-          </p>
-          <p
-            hidden
-            data-en="Build ships in the shipyard. Send colonists to a new world, supply distant outposts or launch an assault on a raider base."
-          >
-            Assemblez vos vaisseaux au chantier spatial. Envoyez des pionniers fonder une colonie,
-            ravitaillez un monde lointain ou attaquez un repaire de pillards.
-          </p>
-          <p
-            hidden
-            data-en="Found an alliance with other commanders. Assign ranks, plan your next move on your private forum and negotiate treaties at the embassy."
-          >
-            Fondez une alliance avec d’autres commandants. Attribuez les grades, préparez vos
-            opérations sur le forum privé et négociez des traités à l’ambassade.
-          </p>
         </div>
       </div>
     </dialog>
@@ -288,53 +357,70 @@
         </button>
       </div>
     </dialog>
-    <dialog class="hud-panel hud-dialog" data-tone="accent" id="faq" aria-labelledby="faq-title">
+    <dialog class="hud-dialog console" id="faq" aria-labelledby="faq-title">
       <header>
+        <img class="title-icon" alt="" src="assets/wiki.png" loading="lazy" />
         <h2 id="faq-title" data-en="Frequently asked questions">Questions fréquentes</h2>
         <button class="square close" autofocus>
           <svg aria-hidden="true"><use href="#close-icon" /></svg>
         </button>
       </header>
-      <details open>
-        <summary data-en="When does the closed alpha start?">
-          Quand commence l’alpha fermée ?
-        </summary>
-        <p
-          data-en="On April 2, 2027 at midnight in Montréal, 04:00 UTC. The countdown targets the same instant wherever you are."
-        >
-          Le 2 avril 2027 à minuit à Montréal, soit 04 h UTC. Le décompte est synchronisé sur cet
-          instant, où que vous soyez.
-        </p>
-      </details>
-      <details>
-        <summary data-en="How can I take part?">Comment participer ?</summary>
-        <p
-          data-en="The closed alpha is reserved for invited players. This page announces the launch date. Adding a calendar reminder does not reserve a spot."
-        >
-          L’alpha fermée est réservée aux joueurs invités. Cette page annonce la date d’ouverture.
-          Ajouter un rappel au calendrier ne réserve pas de place.
-        </p>
-      </details>
-      <details>
-        <summary data-en="Do I need to install anything?">Faut-il installer le jeu ?</summary>
-        <p
-          data-en="NEBURON runs directly in your web browser, in French or English. You’ll need an internet connection."
-        >
-          NEBURON se joue directement dans un navigateur web, en français ou en anglais. Une
-          connexion Internet est nécessaire.
-        </p>
-      </details>
-      <details>
-        <summary data-en="Does the galaxy change while I’m offline?">
-          La galaxie évolue-t-elle en mon absence ?
-        </summary>
-        <p
-          data-en="Yes. Resources accumulate, construction continues and fleets travel to their destinations. Your mission reports are waiting when you return."
-        >
-          Oui. Vos ressources s’accumulent, les constructions avancent et les flottes poursuivent
-          leur route. À votre retour, retrouvez les résultats de vos missions dans vos rapports.
-        </p>
-      </details>
+      <div class="panel-content hud-scroll questions">
+        <details name="questions" open>
+          <summary>
+            <img alt="" loading="lazy" src="assets/clock.png" /><span
+              data-en="When does the closed alpha start?"
+              >Quand commence l’alpha fermée ?</span
+            ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></svg>
+          </summary>
+          <p
+            data-en="April 2, 2027 at midnight in Montréal (04:00 UTC). Everyone’s countdown ends at the same time."
+          >
+            Le 2 avril 2027 à minuit à Montréal (04 h UTC). Le décompte se termine au même instant
+            pour tous les joueurs.
+          </p>
+        </details>
+        <details name="questions">
+          <summary>
+            <img alt="" loading="lazy" src="assets/locked.png" /><span
+              data-en="How can I take part?"
+              >Comment participer ?</span
+            ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></svg>
+          </summary>
+          <p
+            data-en="The closed alpha is reserved for invited players. Adding a calendar reminder does not reserve a spot."
+          >
+            L’alpha fermée est réservée aux joueurs invités. Ajouter un rappel au calendrier ne
+            réserve pas de place.
+          </p>
+        </details>
+        <details name="questions">
+          <summary>
+            <img alt="" loading="lazy" src="assets/signal.png" /><span
+              data-en="Do I need to install anything?"
+              >Faut-il installer le jeu ?</span
+            ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></svg>
+          </summary>
+          <p data-en="No. Play in your browser, in French or English, with an internet connection.">
+            Non. Jouez dans votre navigateur, en français ou en anglais, avec une connexion
+            Internet.
+          </p>
+        </details>
+        <details name="questions">
+          <summary>
+            <img alt="" loading="lazy" src="assets/system.png" /><span
+              data-en="Does the galaxy change while I’m offline?"
+              >La galaxie évolue-t-elle en mon absence ?</span
+            ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></svg>
+          </summary>
+          <p
+            data-en="Yes. Your colonies produce resources, construction continues and your fleets keep moving."
+          >
+            Oui. Vos colonies produisent, vos chantiers avancent et vos flottes poursuivent leur
+            route.
+          </p>
+        </details>
+      </div>
     </dialog>
     <div id="error" role="status" hidden></div>
   </body>
