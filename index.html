@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NEBURON — Alpha fermée le 2 avril 2027</title>
+    <meta name="theme-color" content="#080d16" />
+    <meta
+      name="description"
+      content="Stratégie spatiale multijoueur dans votre navigateur. Découvrez NEBURON et suivez le décompte avant l’alpha fermée du 2 avril 2027."
+    />
+    <link rel="canonical" href="https://neburon.space/" />
+    <meta property="og:url" content="https://neburon.space/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="NEBURON — Alpha fermée le 2 avril 2027" />
+    <meta
+      property="og:description"
+      content="Fondez vos colonies et prenez les commandes de votre flotte dans une galaxie persistante."
+    />
+    <meta property="og:image" content="https://neburon.space/share.jpg" />
+    <meta
+      property="og:image:alt"
+      content="NEBURON — Un vaisseau en orbite à l’aube de l’alpha fermée"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.ico" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="preload" as="image" href="assets/orbit.webp" />
+    <link rel="preload" as="font" href="assets/saira.woff2" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      as="font"
+      href="assets/jetbrains-mono.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="game.css" />
+    <link rel="stylesheet" href="landing.css" />
+    <script src="landing.js" defer></script>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="calendar-icon" viewBox="0 0 24 24">
+        <path d="M6 5h12l3 3v12H3V5h3M8 3v4m8-4v4M3 10h18m-9 2.5v5m-2.5-2.5h5" />
+      </symbol>
+      <symbol id="expand-icon" viewBox="0 0 24 24">
+        <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+      </symbol>
+      <symbol id="orbit-icon" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8" />
+        <path
+          d="M5.7 9C2.8 11.5 1 14.4 1.7 15.8s6.1 1.6 12-1.1 9.6-6.6 8.6-8.3c-.5-.9-2.4-1.2-5.1-.8"
+        />
+      </symbol>
+      <symbol id="close-icon" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
+      <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" /></symbol>
+    </svg>
+    <header class="bar">
+      <a href="./" class="emblem" aria-label="NEBURON">
+        <img src="android-chrome-192x192.png" width="39" height="39" alt="" />
+      </a>
+      <nav>
+        <a href="./" aria-current="page" data-en="Home">Accueil</a>
+        <button data-open="game" data-en="The game">Le jeu</button>
+        <button data-open="gallery" data-en="Gallery">Galerie</button>
+        <button data-open="faq">FAQ</button>
+      </nav>
+      <div class="tools">
+        <button id="sound" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <use href="#speaker" />
+            <path class="muted" d="m16 9 6 6m0-6-6 6" />
+            <path class="playing" d="M16 8q4 4 0 8m3-11q7 7 0 14" />
+          </svg>
+          <span data-en="Music">Musique</span>
+        </button>
+        <audio loop preload="none" src="assets/galaxy.ogg"></audio>
+        <div class="languages">
+          <button lang="fr" aria-label="FR — Français" aria-pressed="true">FR</button>
+          <button lang="en" aria-label="EN — English" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="space" aria-hidden="true">
+        <div class="panorama">
+          <div class="art selected">
+            <img src="assets/orbit.webp" alt="" fetchpriority="high" />
+            <i class="sun"></i><i class="drive"></i>
+          </div>
+          <div class="art"></div>
+          <div class="art"></div>
+          <div class="art"></div>
+        </div>
+        <div class="stars"></div>
+      </div>
+      <div class="intro">
+        <p class="eyebrow" data-en="Multiplayer space strategy">Stratégie spatiale multijoueur</p>
+        <h1 class="neburon-wordmark">
+          <img src="assets/logo.png" width="849" height="148" alt="NEBURON" />
+          <span aria-hidden="true" class="wordmark-finish"></span>
+        </h1>
+        <p
+          class="pitch"
+          data-en="Build colonies, command your fleets and forge alliances in a persistent galaxy."
+        >
+          Fondez vos colonies, commandez vos flottes et nouez des alliances dans une galaxie
+          persistante.
+        </p>
+        <section class="launch" aria-labelledby="alpha">
+          <h2 id="alpha">
+            <span data-en="Closed alpha">Alpha fermée</span>
+            <time datetime="2027-04-02T00:00:00-04:00" data-en="April 2, 2027">2 avril 2027</time>
+          </h2>
+          <div id="timer" role="timer" aria-labelledby="alpha" hidden>
+            <div><b>00</b><span data-en="Days">Jours</span></div>
+            <div><b>00</b><span data-en="Hours">Heures</span></div>
+            <div><b>00</b><span>Minutes</span></div>
+            <div><b>00</b><span data-en="Seconds">Secondes</span></div>
+          </div>
+          <p
+            id="live"
+            role="status"
+            data-en="Closed alpha has started. Access is by invitation only."
+            hidden
+          >
+            L’alpha fermée a commencé. Accès sur invitation.
+          </p>
+        </section>
+        <div class="actions">
+          <button class="hud-button primary" data-open="calendar">
+            <svg aria-hidden="true"><use href="#calendar-icon" /></svg>
+            <span data-en="Add to calendar">Ajouter au calendrier</span>
+          </button>
+          <button class="hud-button secondary" data-open="game">
+            <svg aria-hidden="true"><use href="#orbit-icon" /></svg>
+            <span data-en="Explore the game">Découvrir le jeu</span>
+          </button>
+        </div>
+        <noscript
+          >Ouverture à minuit, heure de Montréal. Le décompte nécessite JavaScript.</noscript
+        >
+      </div>
+      <footer>
+        <div class="location">
+          <img src="assets/galaxy.png" width="40" height="40" alt="" />
+          <div>
+            <span data-en="Prime Universe">Univers Prime</span>
+            <strong id="scene-name" aria-live="polite">Orbite haute</strong>
+          </div>
+        </div>
+        <div class="rail" aria-hidden="true"></div>
+        <div class="scenes">
+          <button aria-pressed="true"><img src="assets/orbit.webp" alt="Orbite haute" /></button>
+          <button aria-pressed="false">
+            <img src="assets/colony.webp" fetchpriority="low" alt="Colonie" />
+          </button>
+          <button aria-pressed="false">
+            <img src="assets/asteroids.webp" fetchpriority="low" alt="Ceinture d’astéroïdes" />
+          </button>
+          <button aria-pressed="false">
+            <img src="assets/outpost.webp" fetchpriority="low" alt="Avant-poste lunaire" />
+          </button>
+        </div>
+        <button class="square" data-open="gallery">
+          <svg aria-hidden="true"><use href="#expand-icon" /></svg>
+          <span class="sr-only" data-en="Open gallery">Agrandir l’illustration</span>
+        </button>
+      </footer>
+    </main>
+
+    <dialog
+      class="hud-panel hud-dialog"
+      data-tone="accent"
+      id="calendar"
+      aria-labelledby="calendar-title"
+    >
+      <header>
+        <h2 id="calendar-title" data-en="Add to calendar">Ajouter au calendrier</h2>
+        <button class="square close" autofocus>
+          <svg aria-hidden="true"><use href="#close-icon" /></svg>
+        </button>
+      </header>
+      <h3 data-en="NEBURON · Closed alpha">NEBURON · Alpha fermée</h3>
+      <p data-en="April 2, 2027 at midnight in Montréal (04:00 UTC).">
+        Le 2 avril 2027 à minuit à Montréal (04 h UTC).
+      </p>
+      <p class="local-time"></p>
+      <div class="options">
+        <a id="google" class="hud-button primary" target="_blank" rel="noopener noreferrer"
+          >Google Agenda</a
+        >
+        <a
+          id="ics"
+          class="hud-button secondary"
+          download="NEBURON-alpha.ics"
+          data-en="Download .ics"
+          >Télécharger le .ics</a
+        >
+      </div>
+      <small
+        data-en="The .ics file works with Apple Calendar and Outlook. A reminder does not grant access to the alpha."
+        >Le fichier .ics est compatible avec Calendrier Apple et Outlook. Le rappel ne donne pas
+        accès à l’alpha.</small
+      >
+    </dialog>
+
+    <dialog class="hud-panel hud-dialog" data-tone="accent" id="game" aria-labelledby="game-title">
+      <header>
+        <h2 id="game-title" data-en="Explore the game">Découvrir le jeu</h2>
+        <button class="square close" autofocus>
+          <svg aria-hidden="true"><use href="#close-icon" /></svg>
+        </button>
+      </header>
+      <div class="briefing">
+        <div class="choices">
+          <button aria-pressed="true" data-shot="map">
+            <img src="assets/galaxy.png" alt="" /><span data-en="Exploration">Exploration</span>
+          </button>
+          <button aria-pressed="false" data-shot="surface">
+            <img src="assets/buildings.png" loading="lazy" alt="" /><span data-en="Colonies"
+              >Colonies</span
+            >
+          </button>
+          <button aria-pressed="false" data-shot="travel">
+            <img src="assets/fleet.png" loading="lazy" alt="" /><span data-en="Fleets"
+              >Flottes</span
+            >
+          </button>
+          <button aria-pressed="false" data-shot="diplomacy">
+            <img src="assets/alliance.png" loading="lazy" alt="" /><span>Alliances</span>
+          </button>
+        </div>
+        <div class="preview" aria-live="polite">
+          <button class="screen" data-open="capture">
+            <img alt="" />
+            <svg aria-hidden="true"><use href="#expand-icon" /></svg>
+          </button>
+          <p
+            data-en="Start with a single planet. Explore the 3D galaxy map and send a scout to find a new home for your next colony."
+          >
+            Vous commencez sur une seule planète. Parcourez la carte galactique en 3D et envoyez un
+            éclaireur repérer le site de votre prochaine colonie.
+          </p>
+          <p
+            hidden
+            data-en="Mine Ferrox, produce Lumen and keep the lights on. Your colony keeps producing resources while you’re away."
+          >
+            Extrayez du Ferrox, produisez du Lumen et alimentez vos bâtiments en énergie. Même hors
+            ligne, vos colonies continuent de produire.
+          </p>
+          <p
+            hidden
+            data-en="Build ships in the shipyard. Send colonists to a new world, supply distant outposts or launch an assault on a raider base."
+          >
+            Assemblez vos vaisseaux au chantier spatial. Envoyez des pionniers fonder une colonie,
+            ravitaillez un monde lointain ou attaquez un repaire de pillards.
+          </p>
+          <p
+            hidden
+            data-en="Found an alliance with other commanders. Assign ranks, plan your next move on your private forum and negotiate treaties at the embassy."
+          >
+            Fondez une alliance avec d’autres commandants. Attribuez les grades, préparez vos
+            opérations sur le forum privé et négociez des traités à l’ambassade.
+          </p>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="viewer" id="capture">
+      <button class="square close" autofocus>
+        <svg aria-hidden="true"><use href="#close-icon" /></svg>
+      </button>
+      <img alt="" />
+    </dialog>
+    <dialog class="viewer" id="gallery" aria-labelledby="art-title">
+      <button class="square close" autofocus>
+        <svg aria-hidden="true"><use href="#close-icon" /></svg>
+      </button>
+      <img alt="" />
+      <div class="gallery-controls">
+        <button id="previous" class="square">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+        </button>
+        <h2 id="art-title" aria-live="polite"></h2>
+        <button id="next" class="square">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+      </div>
+    </dialog>
+    <dialog class="hud-panel hud-dialog" data-tone="accent" id="faq" aria-labelledby="faq-title">
+      <header>
+        <h2 id="faq-title" data-en="Frequently asked questions">Questions fréquentes</h2>
+        <button class="square close" autofocus>
+          <svg aria-hidden="true"><use href="#close-icon" /></svg>
+        </button>
+      </header>
+      <details open>
+        <summary data-en="When does the closed alpha start?">
+          Quand commence l’alpha fermée ?
+        </summary>
+        <p
+          data-en="On April 2, 2027 at midnight in Montréal, 04:00 UTC. The countdown targets the same instant wherever you are."
+        >
+          Le 2 avril 2027 à minuit à Montréal, soit 04 h UTC. Le décompte est synchronisé sur cet
+          instant, où que vous soyez.
+        </p>
+      </details>
+      <details>
+        <summary data-en="How can I take part?">Comment participer ?</summary>
+        <p
+          data-en="The closed alpha is reserved for invited players. This page announces the launch date. Adding a calendar reminder does not reserve a spot."
+        >
+          L’alpha fermée est réservée aux joueurs invités. Cette page annonce la date d’ouverture.
+          Ajouter un rappel au calendrier ne réserve pas de place.
+        </p>
+      </details>
+      <details>
+        <summary data-en="Do I need to install anything?">Faut-il installer le jeu ?</summary>
+        <p
+          data-en="NEBURON runs directly in your web browser, in French or English. You’ll need an internet connection."
+        >
+          NEBURON se joue directement dans un navigateur web, en français ou en anglais. Une
+          connexion Internet est nécessaire.
+        </p>
+      </details>
+      <details>
+        <summary data-en="Does the galaxy change while I’m offline?">
+          La galaxie évolue-t-elle en mon absence ?
+        </summary>
+        <p
+          data-en="Yes. Resources accumulate, construction continues and fleets travel to their destinations. Your mission reports are waiting when you return."
+        >
+          Oui. Vos ressources s’accumulent, les constructions avancent et les flottes poursuivent
+          leur route. À votre retour, retrouvez les résultats de vos missions dans vos rapports.
+        </p>
+      </details>
+    </dialog>
+    <div id="error" role="status" hidden></div>
+  </body>
+</html>

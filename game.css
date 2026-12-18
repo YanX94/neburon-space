@@ -1,0 +1,751 @@
+/*
+ * NEBURON design tokens — the single source of the visual identity (docs/ARCHITECTURE.md §9,
+ * docs/GAME_DESIGN.md §29). Components use these tokens only, never raw values, so that a
+ * faction theme or a palette refinement is a change here, not in the components.
+ *
+ * Palette: founder's initial direction (2026-12-10), PROVISIONAL.
+ *   Deep Space #080D16 · Graphite #111B2B · Steel Blue #1E2D42
+ *   Cyan #38BDF8 (accent, used sparingly) · Amber #F0B35A (important) · Starlight #E2E8F0
+ */
+/*
+ * Resource identity colours, read as var(--color-res-<key>) with a key known only at run time:
+ * `static` makes Tailwind emit them all (it otherwise drops the tokens it never sees written out,
+ * which left Lumen and Neburite icons uncoloured until lot G6).
+ */
+:root {
+  /* --- Resources (identity colours of the icons and counters) --- */
+  --color-res-ferrox: #b9c6d8;
+  --color-res-lumen: #a99bff;
+  --color-res-helion: #f2925f;
+  --color-res-neburite: #f07fc4;
+  --color-res-energy: #f0d35a;
+}
+
+:root {
+  /* --- Surfaces, from the deepest (space) to the most raised (controls) --- */
+  --color-space-950: #080d16; /* Deep Space: the void behind everything */
+  --color-space-900: #0b1220;
+  --color-graphite-900: #111b2b; /* Graphite: panels */
+  --color-graphite-850: #152236;
+  --color-steel-800: #1e2d42; /* Steel Blue: raised controls, borders */
+  --color-steel-700: #2a3d57;
+  --color-steel-600: #3a5170;
+  --color-steel-400: #6b819e;
+  --color-steel-300: #94a6bd;
+
+  /* --- Text --- */
+  --color-starlight: #e2e8f0; /* Starlight: primary text */
+  --color-starlight-dim: #a9b6c8; /* secondary text */
+  --color-starlight-faint: #7a8ba4; /* labels, hints: ≥ 4.5:1 on graphite panels (WCAG AA) */
+
+  /* --- Accents --- */
+  --color-cyan-300: #7dd3fc;
+  --color-cyan-400: #38bdf8; /* Cyan: interactive accent */
+  --color-cyan-700: #0e5a80;
+  --color-amber-300: #f7cd8b;
+  --color-amber-400: #f0b35a; /* Amber: important information, construction in progress */
+  --color-amber-700: #7a5420;
+  --color-danger-400: #f2665a; /* refusal, missing resources */
+  --color-success-400: #5fd4a0; /* completion */
+
+  /* --- Typography --- */
+  --font-ui: 'Saira Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Saira Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+
+  --text-micro: 0.6875rem; /* 11 px: HUD labels */
+  --text-micro--line-height: 1rem;
+  --text-hud: 0.8125rem; /* 13 px: dense HUD text */
+  --text-hud--line-height: 1.125rem;
+
+  /* --- Shape: sharp, machined edges (no large radii) --- */
+  --radius-hud: 2px;
+  --radius-chip: 3px;
+
+  /* --- Depth: shadows and light --- */
+  --shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -12px rgb(0 0 0 / 0.7);
+  --shadow-raised: 0 1px 0 0 rgb(255 255 255 / 0.05) inset, 0 4px 12px -4px rgb(0 0 0 / 0.6);
+  --shadow-glow-accent: 0 0 0 1px var(--accent-line), 0 0 18px -4px var(--accent-glow);
+  --shadow-glow-amber: 0 0 0 1px rgb(240 179 90 / 0.45), 0 0 18px -6px rgb(240 179 90 / 0.5);
+
+  /* --- Motion --- */
+  --ease-hud: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-snap: cubic-bezier(0.3, 1.3, 0.5, 1);
+  --duration-instant: 80ms;
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 420ms;
+
+  /* --- Animations --- */
+  --animate-pulse-soft: pulse-soft 2.4s var(--ease-hud) infinite;
+  --animate-sweep: sweep 2.8s linear infinite;
+}
+
+/* Depth layers (z-index): scene < HUD < overlays < dialogs < toasts. */
+:root {
+  --z-scene: 0;
+  --z-hud: 10;
+  --z-overlay: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+}
+
+/*
+ * Faction themes: a faction changes the accent family (and later its sounds, fonts and frames)
+ * through these variables only. Phase 1 has a single, neutral faction theme.
+ */
+:root,
+[data-faction='neutral'] {
+  --accent: var(--color-cyan-400);
+  --accent-strong: var(--color-cyan-300);
+  --accent-deep: var(--color-cyan-700);
+  --accent-line: rgb(56 189 248 / 0.4);
+  --accent-glow: rgb(56 189 248 / 0.45);
+  --accent-wash: rgb(56 189 248 / 0.08);
+}
+
+/* One tone per kind of mission, on every screen that names one. */
+:root {
+  --tone-survey: var(--accent-strong);
+  --tone-harvest: #ffc07f;
+  --tone-explore: #b8abff;
+  --tone-colonize: #71efc4;
+  --tone-transport: #6fd6c6;
+  --tone-assault: #ff9a8c;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/*
+ * HUD primitives shared by every screen: framed panels with corner brackets, labels and
+ * interactive states. They give the interface its "game instrument" look without heavy
+ * gradients or glass effects.
+ */
+@layer components {
+  /* A panel: graphite plate, 1px steel edge, and accent corner brackets. */
+  .hud-panel {
+    position: relative;
+    background: color-mix(in srgb, var(--color-graphite-900) 92%, transparent);
+    border: 1px solid var(--color-steel-800);
+    border-radius: var(--radius-hud);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .hud-panel::before,
+  .hud-panel::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    border-color: var(--bracket-color, var(--color-steel-400));
+    border-style: solid;
+    transition: border-color var(--duration-base) var(--ease-hud);
+  }
+
+  .hud-panel::before {
+    top: -1px;
+    left: -1px;
+    border-width: 1px 0 0 1px;
+  }
+
+  .hud-panel::after {
+    right: -1px;
+    bottom: -1px;
+    border-width: 0 1px 1px 0;
+  }
+
+  .hud-panel[data-tone='accent'] {
+    --bracket-color: var(--accent);
+  }
+
+  .hud-panel[data-tone='amber'] {
+    --bracket-color: var(--color-amber-400);
+  }
+
+  /* Small uppercase caption above a value. */
+  .hud-label {
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-starlight-faint);
+    font-weight: 500;
+  }
+
+  /* Condensed display titles. */
+  .hud-title {
+    font-family: var(--font-display);
+    font-stretch: 75%;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* Numbers never jump horizontally when they change. */
+  .hud-number {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* Hairline separator with a faded end. */
+  .hud-rule {
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-steel-700), transparent);
+  }
+
+  /* Scrollbars that belong to the game, not to the operating system. */
+  .hud-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-steel-700) transparent;
+  }
+}
+
+@layer components {
+  /* Buttons: machined plates with cut corners. */
+  .hud-button {
+    --cut: 7px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.25rem;
+    padding: 0 1rem;
+    font-family: var(--font-ui);
+    font-size: var(--text-hud);
+    font-weight: 600;
+    font-stretch: 88%;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-starlight);
+    background: var(--color-steel-800);
+    border: 0;
+    clip-path: polygon(
+      var(--cut) 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%,
+      0 var(--cut)
+    );
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-hud),
+      color var(--duration-fast) var(--ease-hud),
+      box-shadow var(--duration-fast) var(--ease-hud),
+      translate var(--duration-instant) var(--ease-hud);
+  }
+
+  .hud-button:hover:not(:disabled) {
+    background: var(--color-steel-700);
+  }
+
+  .hud-button:active:not(:disabled) {
+    translate: 0 1px;
+  }
+
+  .hud-button:disabled {
+    cursor: not-allowed;
+    color: var(--color-starlight-faint);
+    background: color-mix(in srgb, var(--color-steel-800) 60%, transparent);
+  }
+
+  .hud-button[data-variant='primary'] {
+    color: var(--accent-strong);
+    background: color-mix(in srgb, var(--accent) 16%, var(--color-graphite-900));
+    box-shadow: inset 0 0 0 1px var(--accent-line);
+  }
+
+  .hud-button[data-variant='primary']:hover:not(:disabled) {
+    color: var(--color-starlight);
+    background: color-mix(in srgb, var(--accent) 28%, var(--color-graphite-900));
+    box-shadow:
+      inset 0 0 0 1px var(--accent),
+      0 0 20px -6px var(--accent-glow);
+  }
+
+  .hud-button[data-variant='primary']:disabled {
+    color: var(--color-starlight-faint);
+    background: color-mix(in srgb, var(--color-steel-800) 60%, transparent);
+    box-shadow: inset 0 0 0 1px var(--color-steel-700);
+  }
+
+  .hud-button[data-variant='ghost'] {
+    background: transparent;
+    color: var(--color-starlight-dim);
+  }
+
+  .hud-button[data-variant='ghost']:hover:not(:disabled) {
+    background: var(--accent-wash);
+    color: var(--color-starlight);
+  }
+
+  .hud-button[data-size='icon'] {
+    --cut: 5px;
+    width: 2.25rem;
+    padding: 0;
+  }
+
+  /* Touch screens: 44 px targets (fingers are less precise than a mouse pointer). */
+  @media (pointer: coarse) {
+    .hud-button {
+      min-height: 2.75rem;
+    }
+
+    .hud-button[data-size='icon'] {
+      width: 2.75rem;
+    }
+  }
+
+  /* Text fields. */
+  .hud-input {
+    width: 100%;
+    height: 2.5rem;
+    padding: 0 0.75rem;
+    font-family: var(--font-ui);
+    font-size: 0.9375rem;
+    color: var(--color-starlight);
+    background: var(--color-space-900);
+    border: 1px solid var(--color-steel-700);
+    border-radius: var(--radius-hud);
+    transition:
+      border-color var(--duration-fast) var(--ease-hud),
+      box-shadow var(--duration-fast) var(--ease-hud);
+  }
+
+  .hud-input::placeholder {
+    color: var(--color-starlight-faint);
+  }
+
+  .hud-input:hover {
+    border-color: var(--color-steel-600);
+  }
+
+  .hud-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-wash);
+  }
+
+  .hud-input[aria-invalid='true'] {
+    border-color: var(--color-danger-400);
+  }
+
+  /* Tooltips and menus (Radix content, restyled). */
+  .hud-popover {
+    z-index: var(--z-overlay);
+    padding: 0.625rem 0.75rem;
+    font-size: var(--text-hud);
+    line-height: var(--text-hud--line-height);
+    color: var(--color-starlight);
+    background: var(--color-graphite-850);
+    border: 1px solid var(--color-steel-700);
+    border-radius: var(--radius-hud);
+    box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.8);
+    transform-origin: var(
+      --radix-tooltip-content-transform-origin,
+      var(--radix-dropdown-menu-content-transform-origin)
+    );
+    animation: hud-pop var(--duration-fast) var(--ease-hud);
+  }
+
+  .hud-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: var(--radius-hud);
+    cursor: pointer;
+    outline: none;
+  }
+
+  .hud-menu-item[data-highlighted] {
+    background: var(--accent-wash);
+    color: var(--color-starlight);
+  }
+
+  /* Loading placeholders: a faint scan sweeping across. */
+  .hud-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--color-steel-800) 70%, transparent);
+    border-radius: var(--radius-hud);
+  }
+
+  .hud-skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(148 166 189 / 0.12), transparent);
+    animation: var(--animate-sweep);
+  }
+}
+
+@keyframes hud-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Opening and closing of overlays. Radix keeps a closing element mounted until its animation
+ * ends, so panels leave as smoothly as they arrive; reduced motion collapses both.
+ */
+@layer components {
+  .hud-popover[data-state='closed'] {
+    animation: hud-pop-out var(--duration-fast) var(--ease-hud) forwards;
+  }
+
+  .hud-overlay {
+    background: rgb(8 13 22 / 0.72);
+    animation: hud-fade-in var(--duration-base) var(--ease-hud);
+  }
+
+  .hud-overlay[data-state='closed'] {
+    animation: hud-fade-out var(--duration-fast) var(--ease-hud) forwards;
+  }
+
+  .hud-dialog {
+    animation: hud-dialog-in var(--duration-slow) var(--ease-hud);
+  }
+
+  .hud-dialog[data-state='closed'] {
+    animation: hud-dialog-out var(--duration-fast) var(--ease-hud) forwards;
+  }
+
+  /* Command feedback: a construction confirmed by the server locks in with an amber pulse;
+     a completed one flashes green. The corner brackets open wide, then settle. */
+  .hud-panel[data-flash='confirm'] {
+    animation: hud-flash-confirm 800ms var(--ease-hud);
+  }
+
+  .hud-panel[data-flash='complete'] {
+    animation: hud-flash-complete 1100ms var(--ease-hud);
+  }
+
+  .hud-panel[data-flash='unlock'] {
+    animation: hud-flash-unlock 1400ms var(--ease-hud);
+  }
+
+  /* A reward claimed: the chips rise and fade like a delivery to the stocks. */
+  .hud-reward-rise {
+    animation: hud-reward-rise 900ms var(--ease-hud) both;
+  }
+
+  /* A reward waiting in the navigation: a slow amber beacon. */
+  .hud-badge-pulse {
+    animation: hud-badge-pulse 2.4s ease-in-out infinite;
+  }
+
+  /* Progress gauges fill from the left. */
+  .hud-gauge {
+    transform-origin: left center;
+    transition: transform var(--duration-slow) var(--ease-hud);
+  }
+
+  .hud-panel[data-flash]::before,
+  .hud-panel[data-flash]::after {
+    animation: hud-bracket-open 700ms var(--ease-snap);
+  }
+}
+
+@layer components {
+  /* Shipyard (lot G3): a hangar bay — deck plating, a light well over the berth. */
+  .shipyard-bay {
+    background-color: var(--color-space-950);
+    background-image:
+      repeating-linear-gradient(to right, rgb(58 81 112 / 0.14) 0 1px, transparent 1px 96px),
+      linear-gradient(to bottom, rgb(13 19 30 / 0) 0%, rgb(13 19 30 / 0.85) 100%);
+  }
+
+  .shipyard-dock {
+    background-color: rgb(8 12 20 / 0.92);
+    background-image:
+      radial-gradient(ellipse 55% 35% at 50% 78%, rgb(94 230 255 / 0.1), transparent 70%),
+      linear-gradient(to bottom, transparent 70%, rgb(58 81 112 / 0.18) 70%, transparent 71%),
+      repeating-linear-gradient(to right, rgb(58 81 112 / 0.12) 0 1px, transparent 1px 48px);
+  }
+
+  .shipyard-hazard {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgb(240 179 90 / 0.65) 0 8px,
+      transparent 8px 16px
+    );
+  }
+}
+
+@keyframes hud-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97) translateY(2px);
+  }
+}
+
+@keyframes hud-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hud-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes hud-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+    clip-path: inset(48% 0 48% 0);
+  }
+  60% {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hud-dialog-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+    clip-path: inset(50% 0 50% 0);
+  }
+}
+
+@keyframes hud-flash-confirm {
+  0% {
+    box-shadow:
+      0 0 0 1px var(--color-amber-400),
+      0 0 42px -2px rgb(240 179 90 / 0.85);
+  }
+  100% {
+    box-shadow: var(--shadow-glow-amber);
+  }
+}
+
+@keyframes hud-flash-complete {
+  0% {
+    box-shadow:
+      0 0 0 1px var(--color-success-400),
+      0 0 42px -2px rgb(95 212 160 / 0.75);
+  }
+  100% {
+    box-shadow: var(--shadow-panel);
+  }
+}
+
+@keyframes hud-flash-unlock {
+  0% {
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 0 48px -2px var(--accent-glow);
+    clip-path: inset(0 0 100% 0);
+  }
+  35% {
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    box-shadow: var(--shadow-panel);
+  }
+}
+
+@keyframes hud-badge-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-amber-400) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+
+@keyframes hud-reward-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+
+@keyframes hud-bracket-open {
+  0% {
+    width: 10px;
+    height: 10px;
+  }
+  35% {
+    width: 28px;
+    height: 28px;
+  }
+  100% {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* The PNG sets the layout. Only reflected light moves across the letters. */
+.neburon-wordmark {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+
+[data-motion='full'] .neburon-wordmark {
+  --cycle: 7s;
+
+  .wordmark-finish {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    mask-size: 100% 100%;
+    pointer-events: none;
+  }
+
+  .wordmark-finish::before,
+  .wordmark-finish::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Cool reflected light on the lower bevels, fading behind the white sweep. */
+  .wordmark-finish::before {
+    background: linear-gradient(
+      transparent 30%,
+      var(--accent-deep) 60%,
+      var(--accent) 78%,
+      white 86%
+    );
+    animation: neburon-bevel var(--cycle) ease-in-out infinite;
+  }
+
+  .wordmark-finish::after {
+    width: 60%;
+    opacity: 0.88;
+    background: linear-gradient(
+      111deg,
+      transparent 8%,
+      color-mix(in srgb, var(--accent) 40%, transparent) 32%,
+      transparent 39% 41%,
+      var(--accent) 46%,
+      white 50% 51%,
+      var(--accent-strong) 53%,
+      transparent 56% 60%,
+      rgb(255 255 255 / 55%) 61%,
+      transparent 62% 68%,
+      rgb(255 255 255 / 30%) 74%,
+      transparent 88%
+    );
+    animation: neburon-sweep var(--cycle) linear infinite;
+  }
+
+  /* The screws at the top of the E and the last N catch the passing light. */
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    top: 13%;
+    left: 17%;
+    width: 28%;
+    height: 110%;
+    translate: -50% -50%;
+    z-index: 1;
+    background:
+      radial-gradient(ellipse 48% 3% at center, white, var(--accent-strong) 23%, transparent),
+      radial-gradient(ellipse 1.5% 38% at center, white, var(--accent-strong) 20%, transparent),
+      radial-gradient(ellipse 9% 15% at center, white 20%, var(--accent-strong) 45%, transparent),
+      radial-gradient(ellipse 27% 42% at center, var(--accent), transparent);
+    opacity: 0;
+    animation: neburon-glint var(--cycle) ease-out infinite;
+  }
+
+  &::after {
+    left: 88.4%;
+    animation-delay: 1.05s;
+  }
+}
+
+@keyframes neburon-sweep {
+  0%,
+  8% {
+    transform: translateX(-100%);
+  }
+  42%,
+  100% {
+    transform: translateX(170%);
+  }
+}
+
+@keyframes neburon-bevel {
+  0%,
+  7%,
+  78%,
+  100% {
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.38;
+  }
+  43% {
+    opacity: 0.64;
+  }
+}
+
+@keyframes neburon-glint {
+  0%,
+  14.5% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  17.35% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  22% {
+    opacity: 0.55;
+    transform: scale(0.75);
+  }
+  30%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
