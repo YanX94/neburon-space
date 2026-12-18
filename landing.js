@@ -138,7 +138,7 @@ function setLanguage(lang) {
   english = lang === 'en';
   document.documentElement.lang = lang;
   document.title = english
-    ? 'NEBURON — Closed alpha on April 2, 2027'
+    ? 'NEBURON | Closed alpha on April 2, 2027'
     : one('[property="og:title"]').content;
   labels.forEach(([node, french]) => {
     node.textContent = english ? node.dataset.en : french;
